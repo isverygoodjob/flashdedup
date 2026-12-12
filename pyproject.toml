@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flashdedup"
+version = "0.1.0"
+description = "Deduplicate financial news flashes and RSS-style items (exact + near duplicates, Chinese-friendly, stdlib only)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "isverygoodjob" },
+]
+keywords = ["deduplication", "news", "rss", "jaccard", "chinese", "jsonl"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/isverygoodjob/flashdedup"
+Repository = "https://github.com/isverygoodjob/flashdedup"
+Issues = "https://github.com/isverygoodjob/flashdedup/issues"
+Changelog = "https://github.com/isverygoodjob/flashdedup/blob/main/CHANGELOG.md"
+
+[project.scripts]
+flashdedup = "flashdedup.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+flashdedup = ["py.typed"]
