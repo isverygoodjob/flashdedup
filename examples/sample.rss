@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Wire</title>
+    <link>https://example.com/</link>
+    <description>Invented sample feed for flashdedup (4 items, 1 repeat).</description>
+    <item>
+      <title>央行今日开展七天期逆回购操作，维护流动性合理充裕</title>
+      <link>https://example.com/flash/1</link>
+      <guid>flash-1</guid>
+      <pubDate>Sat, 12 Dec 2026 09:20:00 +0800</pubDate>
+    </item>
+    <item>
+      <title>央行今日开展七天期逆回购操作 维护流动性合理充裕！</title>
+      <link>https://example.com/flash/2</link>
+      <guid>flash-2</guid>
+      <pubDate>Sat, 12 Dec 2026 01:21:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>港股恒生指数收盘上涨，科技股领涨大市</title>
+      <link>https://example.com/flash/6</link>
+      <guid>flash-6</guid>
+      <pubDate>Sat, 12 Dec 2026 16:10:00 +0800</pubDate>
+    </item>
+    <item>
+      <title>比特币价格突破关键阻力位，市场关注后续走势</title>
+      <link>https://example.com/flash/8</link>
+      <guid>flash-8</guid>
+      <pubDate>Sat, 12 Dec 2026 13:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
