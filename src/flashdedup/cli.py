@@ -1,16 +1,19 @@
-"""Command-line interface: deduplicate a JSONL stream of news items.
+"""Command-line interface: deduplicate a stream of news items.
 
-Each input line is one JSON object; ``title``/``text`` carry the
-headline, and any other fields (``time``, ``source``, ``url``, ...)
-are passed through untouched.  Surviving items are written as JSONL,
-optionally with an added ``time_local`` field holding the item's
-timestamp converted to the requested timezone.
+Input is JSONL by default -- one JSON object per line, with the
+headline in ``title``/``text`` and any other fields (``time``,
+``source``, ``url``, ...) passed through untouched.  RSS 2.0 and
+Atom feeds are also accepted (``--input-format``, auto-detected by
+default).  Surviving items are written as JSONL, optionally with an
+added ``time_local`` field holding the item's timestamp converted to
+the requested timezone.
 
 Examples::
 
     flashdedup examples/sample.jsonl
     flashdedup --threshold 0.85 --include 芯片 --exclude 广告 feed.jsonl -o out.jsonl
     cat feed.jsonl | flashdedup --stats > deduped.jsonl
+    flashdedup --stats examples/sample.rss
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ from typing import Any, TextIO
 
 from . import __version__
 from .core import DEFAULT_TEXT_FIELDS, DEFAULT_THRESHOLD, deduplicate_with_report
+from .feeds import parse_feed
 from .timeutil import DEFAULT_TIMEZONE, convert_timestamp
 
 __all__ = ["build_parser", "main"]
@@ -62,7 +66,14 @@ def build_parser() -> argparse.ArgumentParser:
         "input",
         nargs="?",
         default="-",
-        help="input JSONL file, or '-' / omitted to read stdin",
+        help="input file (JSONL, RSS or Atom), or '-' / omitted to read stdin",
+    )
+    parser.add_argument(
+        "--input-format",
+        choices=("auto", "jsonl", "rss", "atom"),
+        default="auto",
+        help="input format (default: auto-detect; XML input is parsed "
+        "as an RSS/Atom feed, anything else as JSONL)",
     )
     parser.add_argument(
         "-o",
@@ -135,9 +146,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _read_items(stream: TextIO, source_name: str) -> list[dict[str, Any]]:
+def _read_items(
+    text: str, source_name: str, input_format: str = "auto"
+) -> list[dict[str, Any]]:
+    if input_format in ("rss", "atom") or (
+        input_format == "auto" and text.lstrip().startswith("<")
+    ):
+        try:
+            return parse_feed(text)
+        except ValueError as exc:
+            raise ValueError(f"{source_name}: {exc}") from exc
     items: list[dict[str, Any]] = []
-    for line_number, line in enumerate(stream, start=1):
+    for line_number, line in enumerate(text.splitlines(), start=1):
         if not line.strip():
             continue
         try:
@@ -161,10 +181,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         if args.input == "-":
-            items = _read_items(sys.stdin, "<stdin>")
+            items = _read_items(sys.stdin.read(), "<stdin>", args.input_format)
         else:
             with open(args.input, encoding="utf-8") as handle:
-                items = _read_items(handle, args.input)
+                items = _read_items(handle.read(), args.input, args.input_format)
     except OSError as exc:
         print(f"flashdedup: cannot read input: {exc}", file=sys.stderr)
         return 2

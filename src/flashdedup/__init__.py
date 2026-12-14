@@ -26,6 +26,7 @@ from .core import (
     similarity,
     tokenize,
 )
+from .feeds import parse_feed
 from .timeutil import (
     DEFAULT_TIMEZONE,
     convert_timestamp,
@@ -33,7 +34,7 @@ from .timeutil import (
     parse_timestamp,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "DEFAULT_TEXT_FIELDS",
@@ -49,6 +50,7 @@ __all__ = [
     "item_text",
     "jaccard_similarity",
     "normalize_text",
+    "parse_feed",
     "parse_timestamp",
     "shingles",
     "similarity",

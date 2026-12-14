@@ -13,6 +13,7 @@ third-party tz database package is needed on systems that ship one.
 from __future__ import annotations
 
 import re
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -42,7 +43,9 @@ def parse_timestamp(value: object) -> datetime | None:
     * epoch seconds as ``int``/``float`` or as a numeric string;
     * an ISO 8601 string, with ``Z`` or an explicit offset; a naive
       ISO string is assumed to be UTC, and a bare date means midnight
-      UTC.
+      UTC;
+    * an RFC 822 date, as used by RSS ``pubDate`` fields
+      (``Sat, 12 Dec 2026 09:20:00 +0800``).
 
     Anything else -- ``None``, an empty string, unparseable text --
     returns ``None`` instead of raising, so one malformed item in a
@@ -75,7 +78,13 @@ def parse_timestamp(value: object) -> datetime | None:
         try:
             parsed = datetime.fromisoformat(iso_text)
         except ValueError:
-            return None
+            # RSS pubDate and other RFC 822 dates.
+            try:
+                parsed = parsedate_to_datetime(text)
+            except (TypeError, ValueError):
+                return None
+            if parsed is None:
+                return None
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=timezone.utc)
         return parsed
