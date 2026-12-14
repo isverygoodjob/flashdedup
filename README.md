@@ -26,11 +26,15 @@ Chinese headlines that have no spaces to split on.
   over token unigrams plus adjacent token pairs.
 - **Keyword filtering**: optional include/exclude keyword lists,
   matched case-insensitively on normalised text.
-- **Timestamp handling**: parses ISO 8601 (with offset or `Z`) and
-  epoch seconds, and can render each item's time in a display
-  timezone — `Asia/Shanghai` by default — via `zoneinfo`.
+- **Timestamp handling**: parses ISO 8601 (with offset or `Z`), epoch
+  seconds and RFC 822 dates (RSS `pubDate`), and can render each
+  item's time in a display timezone — `Asia/Shanghai` by default —
+  via `zoneinfo`.
+- **RSS / Atom input**: parse an RSS 2.0 or Atom feed straight into
+  items (`parse_feed`), or point the CLI at a feed file; the format
+  is auto-detected.
 - **Library + CLI**: use it as a Python package, or as a `flashdedup`
-  command that reads and writes JSONL.
+  command that reads JSONL / RSS / Atom and writes JSONL.
 - **No dependencies.** Everything is built on the standard library.
 
 ## Install
@@ -82,6 +86,9 @@ flashdedup --threshold 1.0 feed.jsonl
 
 # Pipe through stdin, keep the latest occurrence, another timezone
 cat feed.jsonl | flashdedup --keep last --timezone Asia/Tokyo
+
+# RSS / Atom input (auto-detected; --input-format rss|atom|jsonl to force)
+flashdedup --stats examples/sample.rss
 ```
 
 ## Library usage
@@ -115,6 +122,16 @@ print(convert_timestamp("2026-12-12T01:20:00Z"))  # 2026-12-12T09:20:00+08:00
 `deduplicate_with_report` returns the same result plus the dropped
 duplicates and keyword-filtered items, if you want to log what was
 removed and why.
+
+Feeds parse into the same item dicts:
+
+```python
+from flashdedup import deduplicate, parse_feed
+
+with open("feed.xml", "rb") as handle:
+    items = parse_feed(handle.read())   # RSS 2.0 or Atom, auto-detected
+kept = deduplicate(items)
+```
 
 ## How it works
 
@@ -158,8 +175,8 @@ python -m unittest discover -s tests -v
 
 Tests use only `unittest` from the standard library and cover
 normalisation, exact and near deduplication (including Chinese
-examples), keyword filtering, timezone conversion and the CLI end to
-end. CI runs them on Python 3.10, 3.11 and 3.12. See
+examples), keyword filtering, timezone conversion, RSS/Atom parsing
+and the CLI end to end. CI runs them on Python 3.10, 3.11 and 3.12. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 中文说明
@@ -172,7 +189,8 @@ end. CI runs them on Python 3.10, 3.11 and 3.12. See
 时间戳支持 ISO 8601 与 epoch 秒，并可转换为北京时间
 （`Asia/Shanghai`）显示。既可作为库 `from flashdedup import
 deduplicate` 使用，也可作为命令行工具处理 JSONL：
-`flashdedup --stats examples/sample.jsonl`。
+`flashdedup --stats examples/sample.jsonl`；也支持直接读取 RSS /
+Atom 输入（`flashdedup --stats examples/sample.rss`，格式自动识别）。
 
 ## License
 
