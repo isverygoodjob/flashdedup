@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- CSV input and output (`flashdedup.parse_csv` / `flashdedup.dump_csv`):
+  header-row CSV parses into the same item dicts as JSONL/RSS (UTF-8 BOM
+  tolerated, blank lines skipped, malformed rows raise `ValueError`
+  with the line number); writing takes the union of item keys in
+  first-seen order as the header, so `time_local` becomes its own
+  column and nested values are written as JSON.
+- CLI `--input-format csv` (auto-detected for `.csv` files) and
+  `--output-format {auto,jsonl,csv}` (auto = CSV when the output file
+  name ends in `.csv`). Includes an invented `examples/sample.csv`.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

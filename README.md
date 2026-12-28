@@ -33,8 +33,11 @@ Chinese headlines that have no spaces to split on.
 - **RSS / Atom input**: parse an RSS 2.0 or Atom feed straight into
   items (`parse_feed`), or point the CLI at a feed file; the format
   is auto-detected.
+- **CSV input / output**: header-row CSV (`title,time,source,url`)
+  parses into the same items (`parse_csv`) and results can be
+  written back as CSV (`dump_csv`), e.g. for spreadsheet workflows.
 - **Library + CLI**: use it as a Python package, or as a `flashdedup`
-  command that reads JSONL / RSS / Atom and writes JSONL.
+  command that reads JSONL / RSS / Atom / CSV and writes JSONL or CSV.
 - **No dependencies.** Everything is built on the standard library.
 
 ## Install
@@ -89,6 +92,10 @@ cat feed.jsonl | flashdedup --keep last --timezone Asia/Tokyo
 
 # RSS / Atom input (auto-detected; --input-format rss|atom|jsonl to force)
 flashdedup --stats examples/sample.rss
+
+# CSV in, CSV out (auto-detected from the .csv extensions;
+# --input-format csv / --output-format csv to force)
+flashdedup --stats examples/sample.csv -o deduped.csv
 ```
 
 ## Library usage
@@ -175,7 +182,7 @@ python -m unittest discover -s tests -v
 
 Tests use only `unittest` from the standard library and cover
 normalisation, exact and near deduplication (including Chinese
-examples), keyword filtering, timezone conversion, RSS/Atom parsing
+examples), keyword filtering, timezone conversion, RSS/Atom and CSV parsing
 and the CLI end to end. CI runs them on Python 3.10, 3.11 and 3.12. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -190,7 +197,9 @@ and the CLI end to end. CI runs them on Python 3.10, 3.11 and 3.12. See
 （`Asia/Shanghai`）显示。既可作为库 `from flashdedup import
 deduplicate` 使用，也可作为命令行工具处理 JSONL：
 `flashdedup --stats examples/sample.jsonl`；也支持直接读取 RSS /
-Atom 输入（`flashdedup --stats examples/sample.rss`，格式自动识别）。
+Atom 输入（`flashdedup --stats examples/sample.rss`，格式自动识别），
+以及 CSV 输入输出（`flashdedup --stats examples/sample.csv -o
+deduped.csv`，按 `.csv` 后缀自动识别）。
 
 ## License
 
