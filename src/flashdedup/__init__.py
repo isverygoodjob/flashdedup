@@ -26,6 +26,7 @@ from .core import (
     similarity,
     tokenize,
 )
+from .csvio import dump_csv, parse_csv
 from .feeds import parse_feed
 from .timeutil import (
     DEFAULT_TIMEZONE,
@@ -34,7 +35,7 @@ from .timeutil import (
     parse_timestamp,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "DEFAULT_TEXT_FIELDS",
@@ -44,12 +45,14 @@ __all__ = [
     "__version__",
     "convert_timestamp",
     "deduplicate",
+    "dump_csv",
     "deduplicate_with_report",
     "filter_by_keywords",
     "format_timestamp",
     "item_text",
     "jaccard_similarity",
     "normalize_text",
+    "parse_csv",
     "parse_feed",
     "parse_timestamp",
     "shingles",

@@ -3,8 +3,9 @@
 Input is JSONL by default -- one JSON object per line, with the
 headline in ``title``/``text`` and any other fields (``time``,
 ``source``, ``url``, ...) passed through untouched.  RSS 2.0 and
-Atom feeds are also accepted (``--input-format``, auto-detected by
-default).  Surviving items are written as JSONL, optionally with an
+Atom feeds and CSV files are also accepted (``--input-format``,
+auto-detected by default).  Surviving items are written as JSONL
+(or CSV with ``--output-format csv``), optionally with an
 added ``time_local`` field holding the item's timestamp converted to
 the requested timezone.
 
@@ -14,6 +15,7 @@ Examples::
     flashdedup --threshold 0.85 --include 芯片 --exclude 广告 feed.jsonl -o out.jsonl
     cat feed.jsonl | flashdedup --stats > deduped.jsonl
     flashdedup --stats examples/sample.rss
+    flashdedup --stats examples/sample.csv -o deduped.csv
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from typing import Any, TextIO
 
 from . import __version__
 from .core import DEFAULT_TEXT_FIELDS, DEFAULT_THRESHOLD, deduplicate_with_report
+from .csvio import dump_csv, parse_csv
 from .feeds import parse_feed
 from .timeutil import DEFAULT_TIMEZONE, convert_timestamp
 
@@ -66,20 +69,28 @@ def build_parser() -> argparse.ArgumentParser:
         "input",
         nargs="?",
         default="-",
-        help="input file (JSONL, RSS or Atom), or '-' / omitted to read stdin",
+        help="input file (JSONL, RSS, Atom or CSV), or '-' / omitted to read stdin",
     )
     parser.add_argument(
         "--input-format",
-        choices=("auto", "jsonl", "rss", "atom"),
+        choices=("auto", "jsonl", "rss", "atom", "csv"),
         default="auto",
         help="input format (default: auto-detect; XML input is parsed "
-        "as an RSS/Atom feed, anything else as JSONL)",
+        "as an RSS/Atom feed, a .csv file as CSV, anything else "
+        "as JSONL)",
     )
     parser.add_argument(
         "-o",
         "--output",
         default="-",
-        help="output JSONL file, or '-' / omitted to write stdout",
+        help="output file, or '-' / omitted to write stdout",
+    )
+    parser.add_argument(
+        "--output-format",
+        choices=("auto", "jsonl", "csv"),
+        default="auto",
+        help="output format (default: auto; CSV when the output file "
+        "name ends in .csv, JSONL otherwise)",
     )
     parser.add_argument(
         "--threshold",
@@ -156,6 +167,13 @@ def _read_items(
             return parse_feed(text)
         except ValueError as exc:
             raise ValueError(f"{source_name}: {exc}") from exc
+    if input_format == "csv" or (
+        input_format == "auto" and source_name.lower().endswith(".csv")
+    ):
+        try:
+            return parse_csv(text)
+        except ValueError as exc:
+            raise ValueError(f"{source_name}: {exc}") from exc
     items: list[dict[str, Any]] = []
     for line_number, line in enumerate(text.splitlines(), start=1):
         if not line.strip():
@@ -214,12 +232,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 result["time_local"] = converted
         output_items.append(result)
 
+    output_format = args.output_format
+    if output_format == "auto":
+        output_format = (
+            "csv" if args.output.lower().endswith(".csv") else "jsonl"
+        )
     try:
         if args.output == "-":
-            _write_items(sys.stdout, output_items)
+            _write_items(sys.stdout, output_items, output_format)
         else:
-            with open(args.output, "w", encoding="utf-8") as handle:
-                _write_items(handle, output_items)
+            with open(args.output, "w", encoding="utf-8", newline="") as handle:
+                _write_items(handle, output_items, output_format)
     except OSError as exc:
         print(f"flashdedup: cannot write output: {exc}", file=sys.stderr)
         return 2
@@ -234,7 +257,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
-def _write_items(stream: TextIO, items: list[dict[str, Any]]) -> None:
+def _write_items(
+    stream: TextIO, items: list[dict[str, Any]], output_format: str = "jsonl"
+) -> None:
+    if output_format == "csv":
+        stream.write(dump_csv(items))
+        return
     for item in items:
         stream.write(json.dumps(item, ensure_ascii=False) + "\n")
 
